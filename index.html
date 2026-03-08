@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KeyGen - Генератор ключей by kv1kv</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 500px;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .key-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .key-display:hover {
+            transform: translateY(-2px);
+        }
+
+        .key-display:active {
+            transform: translateY(0);
+        }
+
+        .key-label {
+            color: rgba(255,255,255,0.8);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        #keyValue {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+            word-break: break-all;
+        }
+
+        .copy-notification {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .key-display:hover .copy-notification {
+            opacity: 1;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .key-history {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .history-title {
+            color: #333;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .clear-history {
+            color: #ff6b6b;
+            cursor: pointer;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .clear-history:hover {
+            color: #ff4757;
+        }
+
+        .history-list {
+            list-style: none;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            margin-bottom: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 3px solid #667eea;
+        }
+
+        .history-item .copy-btn {
+            color: #667eea;
+            cursor: pointer;
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 3px;
+            background: #f0f3ff;
+            transition: background 0.3s;
+        }
+
+        .history-item .copy-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #999;
+            font-size: 12px;
+        }
+
+        .footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .key-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .option-btn.active {
+            border-color: #667eea;
+            background: #f0f3ff;
+            color: #667eea;
+        }
+
+        .option-btn:hover {
+            border-color: #667eea;
+        }
+
+        .key-length {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .key-length:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔑 KeyGen</h1>
+        <div class="subtitle">Генератор ключей доступа by kv1kv</div>
+        
+        <div class="key-options">
+            <button class="option-btn active" onclick="setKeyType('alphanumeric')">Буквы + Цифры</button>
+            <button class="option-btn" onclick="setKeyType('hex')">HEX формат</button>
+            <button class="option-btn" onclick="setKeyType('format-xxxx')">XXXX-XXXX-XXXX</button>
+            <button class="option-btn" onclick="setKeyType('numeric')">Только цифры</button>
+        </div>
+
+        <input type="number" class="key-length" id="keyLength" value="16" min="4" max="64" placeholder="Длина ключа">
+
+        <div class="key-display" onclick="copyKey()">
+            <div class="key-label">Текущий ключ (нажми для копирования)</div>
+            <div id="keyValue">XXXX-XXXX-XXXX-XXXX</div>
+            <div class="copy-notification">Кликни чтобы скопировать</div>
+        </div>
+
+        <button class="generate-btn" onclick="generateKey()">🎲 Сгенерировать новый ключ</button>
+
+        <div class="key-history">
+            <div class="history-title">
+                📜 История ключей
+                <span class="clear-history" onclick="clearHistory()">Очистить</span>
+            </div>
+            <ul class="history-list" id="historyList">
+                <!-- История будет добавляться сюда -->
+            </ul>
+        </div>
+
+        <div class="footer">
+            by kv1kv | <a href="#" onclick="generateKey()">Новый ключ</a>
+        </div>
+    </div>
+
+    <script>
+        let keyType = 'format-xxxx';
+        let history = JSON.parse(localStorage.getItem('keyHistory')) || [];
+
+        function setKeyType(type) {
+            keyType = type;
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            generateKey();
+        }
+
+        function generateKey() {
+            const length = document.getElementById('keyLength').value;
+            let key = '';
+
+            switch(keyType) {
+                case 'alphanumeric':
+                    key = generateAlphanumeric(length);
+                    break;
+                case 'hex':
+                    key = generateHex(length);
+                    break;
+                case 'format-xxxx':
+                    key = generateFormatted(length);
+                    break;
+                case 'numeric':
+                    key = generateNumeric(length);
+                    break;
+                default:
+                    key = generateFormatted(length);
+            }
+
+            document.getElementById('keyValue').textContent = key;
+            addToHistory(key);
+        }
+
+        function generateAlphanumeric(length) {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let result = '';
+            for (let i = 0; i < length; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+
+        function generateHex(length) {
+            const chars = '0123456789ABCDEF';
+            let result = '';
+            for (let i = 0; i < length; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+
+        function generateFormatted(length) {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let result = '';
+            const parts = Math.ceil(length / 4);
+            
+            for (let p = 0; p < parts; p++) {
+                for (let i = 0; i < 4; i++) {
+                    result += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                if (p < parts - 1) result += '-';
+            }
+            
+            return result;
+        }
+
+        function generateNumeric(length) {
+            let result = '';
+            for (let i = 0; i < length; i++) {
+                result += Math.floor(Math.random() * 10);
+            }
+            return result;
+        }
+
+        function copyKey() {
+            const key = document.getElementById('keyValue').textContent;
+            navigator.clipboard.writeText(key).then(() => {
+                const notification = document.querySelector('.copy-notification');
+                notification.textContent = '✅ Скопировано!';
+                notification.style.opacity = '1';
+                setTimeout(() => {
+                    notification.textContent = 'Кликни чтобы скопировать';
+                    notification.style.opacity = '0';
+                }, 2000);
+            });
+        }
+
+        function addToHistory(key) {
+            history.unshift({
+                key: key,
+                date: new Date().toLocaleString()
+            });
+            
+            if (history.length > 10) {
+                history.pop();
+            }
+            
+            localStorage.setItem('keyHistory', JSON.stringify(history));
+            updateHistoryDisplay();
+        }
+
+        function updateHistoryDisplay() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            
+            history.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.className = 'history-item';
+                li.innerHTML = `
+                    <span>${item.key}</span>
+                    <span class="copy-btn" onclick="copyHistoryKey('${item.key}')">📋</span>
+                `;
+                historyList.appendChild(li);
+            });
+        }
+
+        function copyHistoryKey(key) {
+            navigator.clipboard.writeText(key).then(() => {
+                alert('Ключ скопирован!');
+            });
+        }
+
+        function clearHistory() {
+            if (confirm('Очистить историю ключей?')) {
+                history = [];
+                localStorage.removeItem('keyHistory');
+                updateHistoryDisplay();
+            }
+        }
+
+        // Загружаем историю при старте
+        updateHistoryDisplay();
+        
+        // Генерируем первый ключ
+        generateKey();
+    </script>
+</body>
+</html>
